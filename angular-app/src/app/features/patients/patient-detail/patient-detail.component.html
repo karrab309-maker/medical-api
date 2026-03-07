@@ -1,0 +1,158 @@
+<div class="container-fluid">
+  @if (loading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-2 text-muted">Chargement...</p>
+    </div>
+  } @else if (error || !patient) {
+    <div class="alert alert-danger">{{ error || 'Patient non trouvé' }}</div>
+    <a routerLink="/patients" class="btn btn-outline-primary">Retour à la liste</a>
+  } @else {
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+      <a routerLink="/patients" class="btn btn-outline-secondary btn-sm">← Liste des patients</a>
+      <a [routerLink]="['/patients', patient.id, 'suivi']" class="btn btn-primary btn-sm">Suivi patient</a>
+      @if (canEdit()) {
+        <a [routerLink]="['/patients', patient.id, 'edit']" class="btn btn-outline-primary btn-sm">Modifier</a>
+        <a [routerLink]="['/messages']" [queryParams]="{ with: patient.user_id }" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-chat-dots me-1"></i> Envoyer un message
+        </a>
+      }
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4 card-hover">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3">
+          <div class="avatar-wrap flex-shrink-0">
+            @if (patient.user?.profile_photo_url) {
+              <img [src]="patient.user?.profile_photo_url" alt="Photo de profil" class="avatar-img rounded-circle" />
+            } @else {
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center avatar-placeholder" style="width: 64px; height: 64px; font-size: 1.5rem;">
+                {{ (patient.first_name || patient.last_name || patient.user?.name || 'P').charAt(0) }}
+              </div>
+            }
+          </div>
+          <div>
+            <h1 class="h4 mb-1">
+              @if (patient.first_name || patient.last_name) {
+                {{ patient.first_name }} {{ patient.last_name }}
+              } @else {
+                {{ patient.user?.name ?? 'Patient #' + patient.id }}
+              }
+            </h1>
+            <p class="text-muted mb-0 small">{{ patient.age }} ans • {{ patient.gender === 'Male' ? 'Homme' : (patient.gender === 'Female' ? 'Femme' : 'Autre') }}</p>
+            @if (patient.phone) {
+              <p class="text-muted small mb-0">Tél. {{ patient.phone }}</p>
+            }
+            @if (patient.user?.email) {
+              <p class="text-muted small mb-0">{{ patient.user?.email }}</p>
+            }
+            @if (patient.address) {
+              <p class="text-muted small mb-0">{{ patient.address }}</p>
+            }
+          </div>
+        </div>
+        @if (patient.medical_history) {
+          <hr />
+          <h2 class="h6 fw-semibold mb-2">Antécédents médicaux</h2>
+          <p class="text-muted small mb-0">{{ patient.medical_history }}</p>
+        }
+        @if (patient.diagnosis) {
+          <hr />
+          <h2 class="h6 fw-semibold mb-2">Diagnostic</h2>
+          <p class="text-muted small mb-0">{{ patient.diagnosis }}</p>
+        }
+        @if (patient.current_illness) {
+          <h2 class="h6 fw-semibold mb-2">Maladie actuelle</h2>
+          <p class="text-muted small mb-0">{{ patient.current_illness }}</p>
+        }
+        @if (patient.prescribed_treatment) {
+          <h2 class="h6 fw-semibold mb-2">Traitement prescrit</h2>
+          <p class="text-muted small mb-0">{{ patient.prescribed_treatment }}</p>
+        }
+        @if (patient.doctor_observations) {
+          <h2 class="h6 fw-semibold mb-2">Observations médicales</h2>
+          <p class="text-muted small mb-0">{{ patient.doctor_observations }}</p>
+        }
+        @if (patient.pre_op_report) {
+          <h2 class="h6 fw-semibold mb-2">Compte rendu préopératoire</h2>
+          <p class="text-muted small mb-0">{{ patient.pre_op_report }}</p>
+        }
+        @if (patient.post_op_report) {
+          <h2 class="h6 fw-semibold mb-2">Compte rendu postopératoire</h2>
+          <p class="text-muted small mb-0">{{ patient.post_op_report }}</p>
+        }
+      </div>
+    </div>
+
+    @if (patient.operations && patient.operations.length > 0) {
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <h2 class="h6 mb-0 fw-semibold">Opérations</h2>
+        </div>
+        <ul class="list-group list-group-flush">
+          @for (op of patient.operations; track op.id) {
+            <li class="list-group-item">
+              <strong>{{ op.operation_type }}</strong>
+              <span class="text-muted small ms-2">{{ op.operation_date | date : 'shortDate' }}</span>
+              @if (op.notes) {
+                <p class="mb-0 mt-1 small text-muted">{{ op.notes }}</p>
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    @if (getHealthIndicators().length > 0) {
+      <div class="card border-0 shadow-sm mb-4 card-hover">
+        <div class="card-header bg-white py-3 d-flex align-items-center gap-2">
+          <i class="bi bi-camera-fill text-primary"></i>
+          <h2 class="h6 mb-0 fw-semibold">Photos de suivi plaie & indicateurs</h2>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            @for (h of getHealthIndicators(); track h.id) {
+              <div class="col-sm-6 col-md-4">
+                <div class="border rounded p-2 bg-light bg-opacity-50 h-100">
+                  @if (h.image_url) {
+                    <a [href]="h.image_url" target="_blank" rel="noopener" class="d-block mb-2">
+                      <img [src]="h.image_url" alt="Suivi plaie" class="img-fluid rounded w-100 wound-photo" />
+                    </a>
+                  }
+                  <div class="d-flex flex-wrap gap-1 small">
+                    @if (h.pain_level != null) {
+                      <span class="badge bg-secondary">Douleur: {{ h.pain_level }}/10</span>
+                    }
+                    @if (h.temperature != null) {
+                      <span class="badge bg-info">Temp. {{ h.temperature }}°C</span>
+                    }
+                    @if (h.dressing_status) {
+                      <span class="badge bg-light text-dark">Pansement: {{ h.dressing_status }}</span>
+                    }
+                    <span class="text-muted ms-auto">{{ h.recorded_at | date : 'short' }}</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (patient.alerts && patient.alerts.length > 0) {
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <h2 class="h6 mb-0 fw-semibold">Alertes</h2>
+        </div>
+        <ul class="list-group list-group-flush">
+          @for (a of patient.alerts; track a.id) {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ a.message }}</span>
+              <span class="badge" [class.bg-success]="a.status === 'acknowledged'" [class.bg-warning]="a.status !== 'acknowledged'">{{ a.status }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  }
+</div>

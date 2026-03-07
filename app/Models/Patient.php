@@ -13,9 +13,19 @@ class Patient extends Model
 
     protected $fillable = [
         'user_id',
+        'first_name',
+        'last_name',
         'age',
         'gender',
+        'phone',
+        'address',
         'medical_history',
+        'diagnosis',
+        'current_illness',
+        'prescribed_treatment',
+        'doctor_observations',
+        'pre_op_report',
+        'post_op_report',
     ];
 
     /**

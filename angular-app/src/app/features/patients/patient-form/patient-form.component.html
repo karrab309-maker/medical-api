@@ -1,0 +1,140 @@
+<div class="container-fluid">
+  <div class="mb-4">
+    <a routerLink="/patients" class="btn btn-outline-secondary btn-sm">← Liste des patients</a>
+  </div>
+
+  <h1 class="h4 mb-4 fw-bold">{{ isEdit ? 'Modifier le patient' : 'Nouveau patient' }}</h1>
+
+  @if (error) {
+    <div class="alert alert-danger">{{ error }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <!-- Identité & liaison utilisateur -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-semibold">Identité et compte</h2>
+      </div>
+      <div class="card-body p-4">
+        @if (!isEdit) {
+          <div class="mb-3">
+            <label for="user_id" class="form-label">ID Utilisateur (user_id)</label>
+            <input id="user_id" type="number" formControlName="user_id" class="form-control" placeholder="ID du compte utilisateur" />
+            <p class="form-text">L'utilisateur doit exister (créé via Inscription). Saisir son ID.</p>
+          </div>
+        }
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="first_name" class="form-label">Prénom</label>
+            <input id="first_name" type="text" formControlName="first_name" class="form-control" placeholder="Prénom" />
+          </div>
+          <div class="col-md-6">
+            <label for="last_name" class="form-label">Nom</label>
+            <input id="last_name" type="text" formControlName="last_name" class="form-control" placeholder="Nom" />
+          </div>
+        </div>
+        <div class="row g-3 mt-0">
+          <div class="col-md-4">
+            <label for="age" class="form-label">Âge</label>
+            <input id="age" type="number" formControlName="age" class="form-control" placeholder="Âge" />
+          </div>
+          <div class="col-md-4">
+            <label for="gender" class="form-label">Genre</label>
+            <select id="gender" formControlName="gender" class="form-select">
+              <option value="Male">Homme</option>
+              <option value="Female">Femme</option>
+              <option value="Other">Autre</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="phone" class="form-label">Téléphone</label>
+            <input id="phone" type="text" formControlName="phone" class="form-control" placeholder="Numéro de téléphone" />
+          </div>
+        </div>
+        <div class="mb-0 mt-3">
+          <label for="address" class="form-label">Adresse</label>
+          <textarea id="address" formControlName="address" class="form-control" rows="2" placeholder="Adresse postale"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Opération -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-semibold">Opération</h2>
+      </div>
+      <div class="card-body p-4" [formGroup]="operationForm">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="operation_type" class="form-label">Type d'opération</label>
+            <input id="operation_type" type="text" formControlName="operation_type" class="form-control" placeholder="Ex. Chirurgie cardiaque" />
+          </div>
+          <div class="col-md-6">
+            <label for="operation_date" class="form-label">Date d'opération</label>
+            <input id="operation_date" type="date" formControlName="operation_date" class="form-control" />
+          </div>
+        </div>
+        <div class="mt-3">
+          <label for="operation_notes" class="form-label">Notes opération</label>
+          <textarea id="operation_notes" formControlName="operation_notes" class="form-control" rows="2" placeholder="Optionnel"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Données médicales -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-semibold">Données médicales</h2>
+      </div>
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <label for="medical_history" class="form-label">Antécédents médicaux</label>
+          <textarea id="medical_history" formControlName="medical_history" class="form-control" rows="4" placeholder="Antécédents"></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="diagnosis" class="form-label">Diagnostic</label>
+          <textarea id="diagnosis" formControlName="diagnosis" class="form-control" rows="3" placeholder="Diagnostic"></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="current_illness" class="form-label">Maladie actuelle</label>
+          <textarea id="current_illness" formControlName="current_illness" class="form-control" rows="3" placeholder="Maladie actuelle"></textarea>
+        </div>
+        <div class="mb-0">
+          <label for="prescribed_treatment" class="form-label">Traitement prescrit</label>
+          <textarea id="prescribed_treatment" formControlName="prescribed_treatment" class="form-control" rows="3" placeholder="Traitement prescrit"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Observations et comptes rendus -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-semibold">Observations médicales et comptes rendus</h2>
+      </div>
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <label for="doctor_observations" class="form-label">Observations médicales</label>
+          <textarea id="doctor_observations" formControlName="doctor_observations" class="form-control" rows="3" placeholder="Observations du médecin"></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="pre_op_report" class="form-label">Compte rendu préopératoire</label>
+          <textarea id="pre_op_report" formControlName="pre_op_report" class="form-control" rows="4" placeholder="CR préopératoire"></textarea>
+        </div>
+        <div class="mb-0">
+          <label for="post_op_report" class="form-label">Compte rendu postopératoire</label>
+          <textarea id="post_op_report" formControlName="post_op_report" class="form-control" rows="4" placeholder="CR postopératoire"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="loading">
+        @if (loading) {
+          <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+        }
+        {{ loading ? 'Enregistrement...' : (isEdit ? 'Enregistrer' : 'Créer') }}
+      </button>
+      <a routerLink="/patients" class="btn btn-outline-secondary">Annuler</a>
+    </div>
+  </form>
+</div>

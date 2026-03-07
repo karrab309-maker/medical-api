@@ -56,26 +56,26 @@ class HealthIndicatorController extends Controller
 
     /**
      * Store a newly created health indicator.
-     * Only doctors and admins can create indicators.
+     * Doctors/Admins: any patient. Patients: only their own record (saisie temp/douleur depuis l'app mobile).
      */
     public function store(Request $request)
     {
         $user = Auth::user();
 
-        if (!$user->isDoctor() && !$user->isAdmin()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized'
-            ], 403);
-        }
-
-        $validator = Validator::make($request->all(), [
+        $rules = [
             'patient_id' => 'required|exists:patients,id',
             'pain_level' => 'required|integer|min:0|max:10',
             'temperature' => 'required|numeric|min:30|max:45',
-            'dressing_status' => 'required|string|in:Clean,Dirty,Infected',
+            'dressing_status' => 'sometimes|string|in:Good,Needs Change,Infected',
             'recorded_at' => 'nullable|date',
-        ]);
+        ];
+
+        if ($user->isDoctor() || $user->isAdmin()) {
+            // Médecin/Admin : dressing_status requis
+            $rules['dressing_status'] = 'required|string|in:Good,Needs Change,Infected';
+        }
+
+        $validator = Validator::make($request->all(), $rules);
 
         if ($validator->fails()) {
             return response()->json([
@@ -85,11 +85,30 @@ class HealthIndicatorController extends Controller
             ], 422);
         }
 
+        $patientId = (int) $request->patient_id;
+
+        if ($user->isPatient()) {
+            $patient = Patient::where('user_id', $user->id)->first();
+            if (!$patient || $patient->id !== $patientId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthorized'
+                ], 403);
+            }
+        } elseif (!$user->isDoctor() && !$user->isAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthorized'
+            ], 403);
+        }
+
+        $dressingStatus = $request->dressing_status ?? 'Good';
+
         $indicator = HealthIndicator::create([
-            'patient_id' => $request->patient_id,
+            'patient_id' => $patientId,
             'pain_level' => $request->pain_level,
             'temperature' => $request->temperature,
-            'dressing_status' => $request->dressing_status,
+            'dressing_status' => $dressingStatus,
             'recorded_at' => $request->recorded_at ?? now(),
         ]);
 

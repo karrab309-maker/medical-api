@@ -1,66 +1,167 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Medical Hub – Suivi Patient
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Projet complet de suivi patient : **API Laravel** (backend), **dashboard web Angular** (médecins/admin) et **application mobile Flutter** (patients). Toutes les parties communiquent via l’API REST.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Structure du projet
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```
+medical-api/
+├── app/                    # Backend Laravel (API REST)
+├── angular-app/            # Frontend web Angular (médecins / admin)
+├── flutter_patient_app/    # Application mobile Flutter (patients)
+├── config/                 # Configuration Laravel
+├── database/               # Migrations, seeders
+├── routes/                 # Routes API
+├── .env.example            # Exemple de variables d'environnement
+└── README.md               # Ce fichier
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend** : authentification JWT, CRUD patients/rapports/messages/alertes, upload photos pansement, logique d’alertes (température, douleur).
+- **Dashboard web** : tableau de bord, patients, suivi patient, alertes, rapports, messages, profil.
+- **App Flutter** : espace patient (suivi, photos, analyses, messages, observations du médecin).
 
-## Learning Laravel
+Voir [ARCHITECTURE.md](ARCHITECTURE.md) pour les détails.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Prérequis
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **PHP 8.1+** (backend)
+- **Composer** (PHP)
+- **Node.js 18+** (Angular)
+- **Flutter SDK 3.0+** (app mobile, optionnel)
+- **MySQL** (ou MariaDB) ou **PostgreSQL**
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## 1. Backend Laravel (API)
 
-### Premium Partners
+### Installation
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```bash
+# À la racine du projet
+composer install
+```
 
-## Contributing
+### Configuration de la base de données
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+1. Créer une base de données (ex. `medical_hub`).
 
-## Code of Conduct
+2. Copier le fichier d’environnement et renseigner les variables :
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+3. Modifier `.env` avec vos paramètres de base de données :
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=medical_hub
+DB_USERNAME=root
+DB_PASSWORD=votre_mot_de_passe
+```
 
-## License
+4. Lancer les migrations et le seeder (données de test) :
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan migrate
+php artisan db:seed
+```
+
+### Lancer le serveur API
+
+```bash
+php artisan serve
+```
+
+L’API est disponible sur **http://localhost:8000**. Les endpoints sont préfixés par `/api`.
+
+**Comptes de test (après seed)** : `doctor` / `password123`, `admin` / `password123`, ou un patient créé via l’inscription.
+
+---
+
+## 2. Dashboard web (Angular)
+
+### Installation
+
+```bash
+cd angular-app
+npm install
+```
+
+### Configuration
+
+- URL de l’API : `angular-app/src/app/core/config/api.config.ts` (par défaut `http://localhost:8000/api`).
+- CORS : le backend Laravel doit autoriser l’origine du frontend (`config/cors.php`).
+
+### Lancer le dashboard
+
+```bash
+cd angular-app
+npm start
+```
+
+Ouvrir **http://localhost:4200**. Se connecter avec un compte médecin ou admin (ex. `doctor` / `password123`).
+
+### Build production
+
+```bash
+npm run build
+```
+
+Les fichiers sont générés dans `angular-app/dist/`.
+
+---
+
+## 3. Application mobile Flutter (Patient)
+
+### Installation
+
+```bash
+cd flutter_patient_app
+flutter pub get
+```
+
+### Configuration de l’URL de l’API
+
+Modifier `flutter_patient_app/lib/config/api_config.dart` selon l’environnement :
+
+- **Web (Chrome)** : `http://127.0.0.1:8000/api` (déjà configuré)
+- **Émulateur Android** : `http://10.0.2.2:8000/api`
+- **Appareil physique** : `http://IP_DE_VOTRE_MACHINE:8000/api`
+
+### Lancer l’application
+
+```bash
+cd flutter_patient_app
+flutter run
+```
+
+Choisir la cible (Chrome, Android, iOS) si demandé.
+
+---
+
+## Démarrer l’ensemble du projet
+
+1. Démarrer l’API : à la racine, `php artisan serve`.
+2. Démarrer le dashboard : dans `angular-app`, `npm start`.
+3. (Optionnel) Démarrer l’app Flutter : dans `flutter_patient_app`, `flutter run -d chrome` (ou autre device).
+
+---
+
+## Tests
+
+- **Backend** : `php artisan test` (à la racine).
+- **Angular** : `cd angular-app && npm test`.
+
+---
+
+## Licence
+
+MIT.

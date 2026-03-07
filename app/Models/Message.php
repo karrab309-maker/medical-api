@@ -15,11 +15,25 @@ class Message extends Model
         'receiver_id',
         'content',
         'read_status',
+        'attachment_path',
     ];
 
     protected $casts = [
         'read_status' => 'boolean',
     ];
+
+    protected $appends = ['attachment_url'];
+
+    /**
+     * URL publique de la pièce jointe (fichier envoyé au médecin/patient).
+     */
+    public function getAttachmentUrlAttribute(): ?string
+    {
+        if (!$this->attachment_path) {
+            return null;
+        }
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->attachment_path);
+    }
 
     /**
      * Get the sender of this message.

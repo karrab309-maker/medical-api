@@ -40,7 +40,7 @@ class AlertService
             return 'pain_level';
         }
 
-        if ($indicator->temperature > 38.5 || $indicator->temperature < 36.0) {
+        if ($indicator->temperature > 38 || $indicator->temperature < 36.0) {
             return 'temperature';
         }
 
@@ -60,7 +60,7 @@ class AlertService
             return (string) $indicator->pain_level;
         }
 
-        if ($indicator->temperature > 38.5 || $indicator->temperature < 36.0) {
+        if ($indicator->temperature > 38 || $indicator->temperature < 36.0) {
             return (string) $indicator->temperature;
         }
 

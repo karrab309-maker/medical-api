@@ -17,3 +17,18 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# Angular
+angular-app/node_modules
+angular-app/dist
+angular-app/.angular
+angular-app/tmp
+angular-app/out-tsc
+
+# Flutter
+flutter_patient_app/.dart_tool
+flutter_patient_app/.packages
+flutter_patient_app/build
+flutter_patient_app/*.iml
+.flutter-plugins
+.flutter-plugins-dependencies

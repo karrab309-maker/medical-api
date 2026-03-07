@@ -1,0 +1,202 @@
+.dashboard-page {
+  --stat-radius: 16px;
+  --stat-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.dashboard-header {
+  .dashboard-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text, #134e4a);
+    margin: 0 0 0.25rem;
+  }
+  .dashboard-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted, #5eead4);
+    margin: 0;
+  }
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: var(--stat-radius);
+  background: var(--surface, #fff);
+  box-shadow: var(--stat-shadow);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid var(--border, #99f6e4);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  .stat-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .stat-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+}
+
+.stat-card-patients .stat-icon { background: #ccfbf1; color: #0d9488; }
+.stat-card-patients .stat-value { color: #0d9488; }
+
+.stat-card-doctors .stat-icon { background: #dbeafe; color: #2563eb; }
+.stat-card-doctors .stat-value { color: #2563eb; }
+
+.stat-card-appointments .stat-icon { background: #d1fae5; color: #059669; }
+.stat-card-appointments .stat-value { color: #059669; }
+
+.stat-card-alerts .stat-icon { background: #fef3c7; color: #d97706; }
+.stat-card-alerts .stat-value { color: #d97706; }
+
+.card-modern {
+  border-radius: var(--stat-radius);
+  border: 1px solid var(--border, #99f6e4);
+  box-shadow: var(--stat-shadow);
+  overflow: hidden;
+  background: var(--surface, #fff);
+}
+
+.card-header-modern {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border, #99f6e4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.card-title-modern {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text, #134e4a);
+}
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 200px;
+  padding: 0 0 1.5rem;
+}
+
+.chart-bar-wrap {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.chart-bar {
+  width: 100%;
+  max-width: 24px;
+  min-height: 4px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #0d9488 0%, #14b8a6 100%);
+  transition: height 0.3s ease;
+}
+
+.chart-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.chart-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.quick-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.quick-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background 0.2s;
+  font-weight: 500;
+
+  i { font-size: 1.1rem; color: #0d9488; }
+  &:hover { background: var(--primary-light, #ccfbf1); }
+}
+
+.table-modern {
+  --bs-table-border-color: var(--border, #99f6e4);
+
+  thead th {
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-muted);
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td {
+    padding: 1rem 1.25rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(13, 148, 136, 0.04); }
+}
+
+.btn-ghost {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover { background: var(--primary-light); color: #0d9488; }
+}
+
+.chart-placeholder {
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

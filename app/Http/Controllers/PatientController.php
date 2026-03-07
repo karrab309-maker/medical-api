@@ -50,9 +50,19 @@ class PatientController extends Controller
 
         $validator = Validator::make($request->all(), [
             'user_id' => 'required|exists:users,id',
+            'first_name' => 'nullable|string|max:255',
+            'last_name' => 'nullable|string|max:255',
             'age' => 'required|integer|min:0|max:150',
             'gender' => 'required|string|in:Male,Female,Other',
+            'phone' => 'nullable|string|max:50',
+            'address' => 'nullable|string',
             'medical_history' => 'nullable|string',
+            'diagnosis' => 'nullable|string',
+            'current_illness' => 'nullable|string',
+            'prescribed_treatment' => 'nullable|string',
+            'doctor_observations' => 'nullable|string',
+            'pre_op_report' => 'nullable|string',
+            'post_op_report' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -71,7 +81,11 @@ class PatientController extends Controller
             ], 409);
         }
 
-        $patient = Patient::create($request->all());
+        $patient = Patient::create($request->only([
+            'user_id', 'first_name', 'last_name', 'age', 'gender', 'phone', 'address',
+            'medical_history', 'diagnosis', 'current_illness', 'prescribed_treatment',
+            'doctor_observations', 'pre_op_report', 'post_op_report',
+        ]));
 
         return response()->json([
             'success' => true,
@@ -111,6 +125,8 @@ class PatientController extends Controller
 
     /**
      * Update the specified patient.
+     * Seuls le médecin et l'admin peuvent modifier la fiche patient (CRUD total).
+     * Le patient ne peut que consulter en lecture seule via l'API (show/index).
      */
     public function update(Request $request, string $id)
     {
@@ -124,18 +140,28 @@ class PatientController extends Controller
             ], 404);
         }
 
-        // Check permissions
-        if (!$user->isAdmin() && !$user->isDoctor() && $patient->user_id !== $user->id) {
+        // Permissions strictes : seul Médecin ou Admin peut modifier
+        if (!$user->isAdmin() && !$user->isDoctor()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Unauthorized'
+                'message' => 'Unauthorized. Only Doctor or Admin can update patient data.'
             ], 403);
         }
 
         $validator = Validator::make($request->all(), [
+            'first_name' => 'nullable|string|max:255',
+            'last_name' => 'nullable|string|max:255',
             'age' => 'sometimes|integer|min:0|max:150',
             'gender' => 'sometimes|string|in:Male,Female,Other',
+            'phone' => 'nullable|string|max:50',
+            'address' => 'nullable|string',
             'medical_history' => 'nullable|string',
+            'diagnosis' => 'nullable|string',
+            'current_illness' => 'nullable|string',
+            'prescribed_treatment' => 'nullable|string',
+            'doctor_observations' => 'nullable|string',
+            'pre_op_report' => 'nullable|string',
+            'post_op_report' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -146,7 +172,12 @@ class PatientController extends Controller
             ], 422);
         }
 
-        $patient->update($request->only(['age', 'gender', 'medical_history']));
+        $data = $request->only([
+            'first_name', 'last_name', 'age', 'gender', 'phone', 'address',
+            'medical_history', 'diagnosis', 'current_illness', 'prescribed_treatment',
+            'doctor_observations', 'pre_op_report', 'post_op_report',
+        ]);
+        $patient->update($data);
 
         return response()->json([
             'success' => true,

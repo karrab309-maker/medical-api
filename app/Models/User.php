@@ -23,7 +23,10 @@ class User extends Authenticatable implements JWTSubject
         'email',
         'password',
         'role',
+        'profile_photo_path',
     ];
+
+    protected $appends = ['profile_photo_url'];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -95,5 +98,16 @@ class User extends Authenticatable implements JWTSubject
     public function isPatient()
     {
         return $this->hasRole('Patient');
+    }
+
+    /**
+     * URL publique de la photo de profil (visible par le médecin pour les patients).
+     */
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        if (!$this->profile_photo_path) {
+            return null;
+        }
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->profile_photo_path);
     }
 }

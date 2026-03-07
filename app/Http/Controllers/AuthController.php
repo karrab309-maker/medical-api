@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\JWTException;
@@ -142,5 +143,33 @@ class AuthController extends Controller
                 'message' => 'Token refresh failed'
             ], 401);
         }
+    }
+
+    /**
+     * Upload profile photo (patient, doctor, admin). Visible par le médecin pour les patients.
+     */
+    public function uploadProfilePhoto(Request $request)
+    {
+        $request->validate([
+            'photo' => 'required|file|image|max:5120', // 5MB
+        ]);
+
+        $user = Auth::user();
+        $file = $request->file('photo');
+
+        // Supprimer l'ancienne photo si elle existe
+        if ($user->profile_photo_path) {
+            Storage::disk('public')->delete($user->profile_photo_path);
+        }
+
+        $path = $file->store('profiles/' . $user->id, 'public');
+        $user->update(['profile_photo_path' => $path]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Photo de profil enregistrée',
+            'user' => $user->fresh(),
+            'profile_photo_url' => Storage::disk('public')->url($path),
+        ]);
     }
 }

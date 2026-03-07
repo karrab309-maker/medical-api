@@ -3,26 +3,38 @@
 namespace App\Http\Controllers;
 
 use App\Models\Message;
-use App\Models\Patient;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class MessageController extends Controller
 {
     /**
      * Display a listing of messages for the authenticated user.
-     * Users can see messages they sent or received.
+     * Optional: ?with_user_id=X pour afficher uniquement la conversation avec cet utilisateur (sync Dashboard / app mobile).
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
 
-        $messages = Message::where('sender_id', $user->id)
-            ->orWhere('receiver_id', $user->id)
-            ->with(['sender', 'receiver'])
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $query = Message::where(function ($q) use ($user) {
+            $q->where('sender_id', $user->id)->orWhere('receiver_id', $user->id);
+        })->with(['sender', 'receiver']);
+
+        if ($request->filled('with_user_id')) {
+            $otherId = (int) $request->with_user_id;
+            $query->where(function ($q) use ($user, $otherId) {
+                $q->where(function ($q2) use ($user, $otherId) {
+                    $q2->where('sender_id', $user->id)->where('receiver_id', $otherId);
+                })->orWhere(function ($q2) use ($user, $otherId) {
+                    $q2->where('sender_id', $otherId)->where('receiver_id', $user->id);
+                });
+            });
+        }
+
+        $messages = $query->orderBy('created_at', 'asc')->get();
 
         return response()->json([
             'success' => true,
@@ -31,17 +43,24 @@ class MessageController extends Controller
     }
 
     /**
-     * Store a newly created message.
-     * Users can send messages to doctors or patients based on roles.
+     * Store a newly created message (texte et/ou pièce jointe). Synchronisé Dashboard Web / app mobile.
      */
     public function store(Request $request)
     {
         $user = Auth::user();
 
-        $validator = Validator::make($request->all(), [
-            'receiver_id' => 'required|exists:users,id|different:sender_id',
-            'content' => 'required|string|max:1000',
-        ]);
+        $rules = [
+            'receiver_id' => 'required|exists:users,id',
+            'content' => 'nullable|string|max:2000',
+            'attachment' => 'nullable|file|max:10240', // 10MB, images ou PDF
+        ];
+        // Au moins contenu texte ou fichier
+        $validator = Validator::make($request->all(), $rules);
+        $validator->after(function ($v) use ($request) {
+            if (empty($request->content) && !$request->hasFile('attachment')) {
+                $v->errors()->add('content', 'Un message ou une pièce jointe est requis.');
+            }
+        });
 
         if ($validator->fails()) {
             return response()->json([
@@ -51,8 +70,14 @@ class MessageController extends Controller
             ], 422);
         }
 
-        // Check if the receiver is appropriate based on roles
-        $receiver = \App\Models\User::find($request->receiver_id);
+        if ((int) $request->receiver_id === $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You cannot send a message to yourself'
+            ], 422);
+        }
+
+        $receiver = User::find($request->receiver_id);
         if (!$this->canSendMessageTo($user, $receiver)) {
             return response()->json([
                 'success' => false,
@@ -60,11 +85,23 @@ class MessageController extends Controller
             ], 403);
         }
 
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $attachmentPath = $file->store('messages/' . $user->id, 'public');
+        }
+
+        $content = $request->input('content', '');
+        if ($content === '' && $attachmentPath) {
+            $content = '[Fichier joint]';
+        }
+
         $message = Message::create([
             'sender_id' => $user->id,
             'receiver_id' => $request->receiver_id,
-            'content' => $request->content,
+            'content' => $content,
             'read_status' => false,
+            'attachment_path' => $attachmentPath,
         ]);
 
         return response()->json([

@@ -16,11 +16,25 @@ class HealthIndicator extends Model
         'temperature',
         'dressing_status',
         'recorded_at',
+        'image_path',
     ];
 
     protected $casts = [
         'recorded_at' => 'datetime',
     ];
+
+    protected $appends = ['image_url'];
+
+    /**
+     * URL publique de la photo de suivi pansement (pour Dashboard et app mobile).
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image_path) {
+            return null;
+        }
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->image_path);
+    }
 
     /**
      * Get the patient for this health indicator.
@@ -40,8 +54,8 @@ class HealthIndicator extends Model
             return true;
         }
 
-        // Temperature > 38.5 or < 36.0
-        if ($this->temperature > 38.5 || $this->temperature < 36.0) {
+        // Temperature > 38°C (alerte rouge immédiate) ou < 36°C
+        if ($this->temperature > 38 || $this->temperature < 36.0) {
             return true;
         }
 
@@ -62,8 +76,8 @@ class HealthIndicator extends Model
             return "High pain level detected: {$this->pain_level}/10";
         }
 
-        if ($this->temperature > 38.5) {
-            return "High temperature detected: {$this->temperature}°C";
+        if ($this->temperature > 38) {
+            return "Température élevée : {$this->temperature}°C (alerte immédiate)";
         }
 
         if ($this->temperature < 36.0) {
